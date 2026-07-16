@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quantum Blueprint — Enterprise Quantum Computing Readiness Guide</title>
+<meta name="description" content="Educational guide only, not professional advice. Hardware/software requirements for on-prem vs. cloud quantum computing, and who in your company should get access, and why." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14171C; --panel:#1A1E24; --line:#262B33; --line2:#2E343D;
+    --text:#E7E4DC; --violet:#8B7FE8; --cyan:#6FC3D9; --green:#7FD9A6; --amber:#E8C27A; --red:#E88B93;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Spectral',Georgia,serif;line-height:1.55;}
+  ::selection{background:#8B7FE855;}
+  a{color:var(--violet);}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  header{border-bottom:1px solid var(--line);padding:48px 32px 40px;}
+  .header-inner{max-width:1180px;margin:0 auto;}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--violet);margin-bottom:14px;}
+  h1{font-size:clamp(30px,4vw,48px);margin:0 0 14px;font-weight:600;max-width:720px;}
+  .sub{font-size:16px;opacity:.72;max-width:640px;margin:0;}
+  .reviewed-line{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;opacity:.5;max-width:640px;}
+
+  .primer p{font-size:15px;opacity:.85;max-width:760px;margin:0 0 14px;}
+  .primer .analogy{border-left:2px solid var(--violet);padding-left:16px;margin:20px 0;font-style:italic;opacity:.85;max-width:700px;}
+
+  .check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:24px;}
+  .check-card{background:var(--bg);padding:20px 22px;}
+  .check-card .cc-verdict{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;padding:3px 9px;display:inline-block;margin-bottom:10px;}
+  .cc-now{background:#3A1E22;color:var(--red);border:1px solid #5A2A30;}
+  .cc-maybe{background:#3A331A;color:var(--amber);border:1px solid #5A4C24;}
+  .cc-watch{background:#1E2E3A;color:var(--cyan);border:1px solid #294A5A;}
+  .check-card .cc-if{font-size:13.5px;font-weight:600;margin-bottom:6px;}
+  .check-card .cc-then{font-size:13px;opacity:.72;}
+
+  .source-list{display:flex;flex-direction:column;gap:0;}
+  .source-group{margin-bottom:26px;}
+  .source-group h4{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;color:var(--cyan);margin:0 0 10px;text-transform:uppercase;}
+  .source-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #1E222A;font-size:13.5px;}
+  .source-item a{text-decoration:none;}
+  .source-item a:hover{text-decoration:underline;}
+  .source-org{opacity:.5;font-size:12px;white-space:nowrap;flex:0 0 auto;font-family:'IBM Plex Mono',monospace;}
+
+  .checklist-box{margin-top:32px;border:1px solid var(--line2);background:var(--panel);padding:24px 26px;}
+  .checklist-box h3{margin:0 0 4px;font-size:17px;}
+  .checklist-box .cl-sub{font-size:13px;opacity:.6;margin-bottom:18px;}
+  .cl-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #22262D;font-size:14px;}
+  .cl-item:last-child{border-bottom:none;}
+  .cl-box{flex:0 0 18px;height:18px;border:1.5px solid var(--line2);margin-top:1px;}
+  .cl-text{opacity:.85;}
+  .cl-text strong{opacity:1;}
+
+  .error-card{border:1px solid var(--line2);background:var(--panel);margin-bottom:12px;}
+  .error-head{padding:14px 18px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;}
+  .error-provider{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 8px;flex:0 0 auto;}
+  .error-msg{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--red);}
+  .error-body{padding:0 18px 16px;font-size:13.5px;opacity:.8;}
+  .error-body .ek{font-family:'IBM Plex Mono',monospace;font-size:10.5px;opacity:.5;letter-spacing:.05em;display:block;margin:8px 0 3px;}
+  .error-body a{font-size:12px;}
+  .error-provider.aws{background:#1E2E22;color:#7FC99A;border:1px solid #2E5A3A;}
+  .error-provider.ibm{background:#1E2438;color:#8FA8E8;border:1px solid #2E3A5A;}
+
+  .disclaimer-banner{max-width:1180px;margin:24px auto 0;padding:16px 18px;border:1px solid #5A2A30;background:#241417;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#E8A9AD;line-height:1.7;}
+  .disclaimer-banner strong{color:#E88B93;}
+  .disclaimer-banner.footer-disclaimer{margin:0 auto;}
+
+  section{padding:56px 32px;max-width:1180px;margin:0 auto;border-top:1px solid var(--line);}
+  .section-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:var(--cyan);margin-bottom:10px;}
+  h2{font-size:28px;font-weight:600;margin:0 0 16px;}
+  .lede{opacity:.72;font-size:15px;max-width:760px;margin:0 0 32px;}
+
+  /* Two-questions section */
+  .split-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);}
+  .split-card{background:var(--bg);padding:28px;}
+  .split-card h3{margin:0 0 6px;font-size:20px;}
+  .split-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;margin-bottom:14px;letter-spacing:.05em;}
+  .tag-defend{background:#3A1E22;color:var(--red);border:1px solid #5A2A30;}
+  .tag-use{background:#1E2E3A;color:var(--cyan);border:1px solid #294A5A;}
+  .split-card p{font-size:14.5px;opacity:.8;margin:0 0 10px;}
+  .split-card ul{margin:10px 0 0;padding-left:18px;font-size:14px;opacity:.8;}
+  .split-card li{margin-bottom:6px;}
+
+  /* Requirements toggle */
+  .toggle-bar{display:flex;gap:8px;margin-bottom:28px;}
+  .toggle-btn{font-family:'IBM Plex Mono',monospace;font-size:13px;padding:10px 18px;background:transparent;border:1px solid var(--line2);color:var(--text);cursor:pointer;opacity:.65;}
+  .toggle-btn.active{background:var(--violet);border-color:var(--violet);color:#14171C;opacity:1;font-weight:600;}
+  .req-panel{display:none;}
+  .req-panel.active{display:block;}
+  .req-cost-box{background:var(--panel);border:1px solid var(--line2);padding:20px 24px;margin-bottom:24px;display:flex;gap:32px;flex-wrap:wrap;}
+  .req-cost-item .num{font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--violet);}
+  .req-cost-item .lbl{font-size:12px;opacity:.6;margin-top:2px;}
+  .req-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);}
+  .req-item{background:var(--bg);padding:20px 22px;}
+  .req-item .req-title{font-weight:600;font-size:15px;margin-bottom:6px;}
+  .req-item .req-body{font-size:13.5px;opacity:.72;}
+  .fit-box{margin-top:24px;padding:16px 20px;background:#1A2E24;border:1px solid #2E5541;font-size:14px;}
+  .fit-box strong{color:var(--green);}
+
+  /* Role matrix */
+  .role-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+  .role-chip{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 13px;background:transparent;border:1px solid var(--line2);color:var(--text);cursor:pointer;opacity:.7;}
+  .role-chip.active{background:var(--cyan);border-color:var(--cyan);color:#14171C;opacity:1;font-weight:600;}
+  .role-card{border:1px solid var(--line2);background:var(--panel);padding:22px 24px;margin-bottom:14px;}
+  .role-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px;}
+  .role-name{font-size:17px;font-weight:600;}
+  .access-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px 10px;white-space:nowrap;letter-spacing:.03em;}
+  .access-full{background:#1E3A2E;color:var(--green);border:1px solid #2E5541;}
+  .access-sim{background:#1E2E3A;color:var(--cyan);border:1px solid #294A5A;}
+  .access-dash{background:#3A331A;color:var(--amber);border:1px solid #5A4C24;}
+  .access-none{background:#2A2A2E;color:#9A9AA5;border:1px solid #3A3A42;}
+  .role-row{display:grid;grid-template-columns:90px 1fr;gap:12px;font-size:14px;margin-bottom:8px;}
+  .role-row .rk{font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.5;letter-spacing:.05em;padding-top:2px;}
+  .role-row .rv{opacity:.85;}
+
+  .why-limit{margin-top:28px;padding:22px 24px;background:var(--panel);border:1px solid var(--line2);}
+  .why-limit h3{margin:0 0 14px;font-size:17px;}
+  .why-limit ul{margin:0;padding-left:20px;font-size:14px;opacity:.8;}
+  .why-limit li{margin-bottom:10px;}
+  .why-limit strong{color:var(--text);opacity:1;}
+
+  /* Roadmap */
+  .stage-row{display:flex;gap:0;margin-bottom:32px;flex-wrap:wrap;}
+  .stage{flex:1;min-width:200px;border:1px solid var(--line2);padding:18px 20px;position:relative;}
+  .stage:not(:last-child){border-right:none;}
+  .stage-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--violet);margin-bottom:8px;}
+  .stage-title{font-weight:600;margin-bottom:6px;font-size:15px;}
+  .stage-body{font-size:13px;opacity:.7;}
+  .domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);}
+  .domain-card{background:var(--bg);padding:20px 22px;}
+  .domain-card .dn{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--cyan);margin-bottom:8px;}
+  .domain-card .dt{font-weight:600;font-size:14.5px;margin-bottom:6px;}
+  .domain-card .db{font-size:13px;opacity:.7;}
+
+  footer{border-top:1px solid var(--line);padding:32px;max-width:1180px;margin:0 auto;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  footer .fline{opacity:.6;margin-bottom:10px;}
+
+  /* Deep dive: FAQ / myths / best practices / donts */
+  .deep-block{margin-bottom:36px;}
+  .deep-h{font-size:18px;font-weight:600;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line2);}
+  .dont-h{color:var(--red);border-bottom-color:#5A2A30;}
+
+  .faq-item{border:1px solid var(--line2);margin-bottom:8px;}
+  .faq-q{padding:14px 18px;cursor:pointer;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);}
+  .faq-q .faq-caret{font-family:'IBM Plex Mono',monospace;color:var(--cyan);flex:0 0 auto;transition:transform .15s ease;}
+  .faq-item.open .faq-caret{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .2s ease;font-size:14px;opacity:.8;}
+  .faq-item.open .faq-a{max-height:400px;}
+  .faq-a-inner{padding:4px 18px 16px;}
+
+  .myth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+  .myth-card{border:1px solid var(--line2);padding:18px 20px;background:var(--panel);}
+  .myth-row{display:flex;gap:10px;margin-bottom:10px;font-size:14px;}
+  .myth-row:last-child{margin-bottom:0;}
+  .myth-tag{flex:0 0 68px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 0;text-align:center;height:20px;line-height:14px;}
+  .myth-tag.m{background:#3A1E22;color:var(--red);border:1px solid #5A2A30;}
+  .myth-tag.r{background:#1E3A2E;color:var(--green);border:1px solid #2E5541;}
+  .myth-text{flex:1;opacity:.85;}
+
+  .practice-list{display:flex;flex-direction:column;gap:8px;}
+  .practice-item{display:flex;gap:12px;padding:12px 16px;background:var(--panel);border:1px solid var(--line2);font-size:14px;}
+  .practice-check{flex:0 0 auto;color:var(--green);font-family:'IBM Plex Mono',monospace;}
+  .practice-text{opacity:.85;}
+
+  .dont-list{display:flex;flex-direction:column;gap:8px;}
+  .dont-item{display:flex;gap:12px;padding:12px 16px;background:#1E1517;border:1px solid #3A2226;font-size:14px;}
+  .dont-x{flex:0 0 auto;color:var(--red);font-family:'IBM Plex Mono',monospace;font-weight:600;}
+  .dont-text{opacity:.85;}
+
+  @media (max-width:860px){
+    .split-grid{grid-template-columns:1fr;}
+    .stage-row{flex-direction:column;}
+    .stage:not(:last-child){border-right:1px solid var(--line2);border-bottom:none;}
+    .role-row{grid-template-columns:1fr;}
+    .role-row .rk{padding-top:0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="kicker">QUANTUM BLUEPRINT · ENTERPRISE READINESS GUIDE</div>
+    <h1>What quantum computing actually requires from your company.</h1>
+    <p class="sub">Hardware and software you'd need to run it yourself vs. use it through the cloud, and — the part most guides skip — exactly who inside your company should get access, and why it shouldn't be everyone.</p>
+    <div class="reviewed-line">Last reviewed: July 2026 — quantum roadmaps and PQC deadlines shift; treat anything time-sensitive here as a starting point to verify, not a final date.</div>
+  </div>
+</header>
+
+<div class="disclaimer-banner">
+  ⚠️ <strong>Educational content only — not professional advice.</strong> This is not legal, security, compliance, procurement, or investment advice, and it is not a substitute for consulting qualified quantum computing, cybersecurity, legal, and procurement professionals. Role and access recommendations are general starting points, not a prescription for your specific organization, regulatory environment, or risk profile. For post-quantum cryptography compliance timelines specifically, follow official NIST, ETSI, and your regional regulator's guidance directly rather than relying on this page. Not sponsored by, affiliated with, or endorsed by any vendor mentioned. Accuracy is not guaranteed — verify anything decision-relevant independently. 🔒 100% client-side: nothing you do on this page is stored or sent anywhere.
+</div>
+
+<section style="border-top:none;padding-top:40px;">
+  <div class="section-label">00 — START HERE</div>
+  <h2>What is quantum computing, actually?</h2>
+  <div class="primer">
+    <p>A classical computer stores information as bits — each one strictly a 0 or a 1. A quantum computer uses <strong>qubits</strong>, which can be 0, 1, or a mix of both at once. That "mix" is called <strong>superposition</strong>.</p>
+    <div class="analogy">Think of a classical bit as a coin lying flat — heads or tails, one or the other. A qubit is more like that same coin spinning in the air: while it's spinning, it isn't purely heads or purely tails. Read too much into the spin and you're overcomplicating it; the practical point is that a spinning coin lets you explore both possibilities before you have to commit to one.</div>
+    <p>Qubits can also be <strong>entangled</strong> — linked so that measuring one instantly tells you something about another, even though neither has a definite value until measured. Superposition and entanglement together let certain calculations explore many possibilities in parallel instead of checking them one at a time.</p>
+    <p>That's genuinely powerful — but only for specific kinds of problems: searching huge combinatorial spaces, simulating molecules and materials, and some narrow classes of optimization. It is <strong>not</strong> a faster version of your laptop. Email, spreadsheets, databases, and almost everything else your company runs today will keep running on classical computers indefinitely — quantum computing doesn't replace that, it complements it for a small set of hard problems.</p>
+    <p>That leaves two very different reasons this might matter to your company, which is why the rest of this page splits everything into <strong>Use</strong> (can quantum computing solve one of our problems) and <strong>Defend</strong> (can a future quantum computer break our current encryption). Most companies have real, present-tense exposure on the Defend side and little-to-no urgency on the Use side — the self-check below helps sort out which applies to you.</p>
+  </div>
+
+  <div class="check-grid">
+    <div class="check-card">
+      <span class="cc-verdict cc-now">ACT NOW</span>
+      <div class="cc-if">You hold sensitive data with a multi-year confidentiality requirement</div>
+      <div class="cc-then">Health records, IP, financial data, government/regulated data. The Defend track applies to you today — see section 01 and the FAQ/best practices in Defend mode below.</div>
+    </div>
+    <div class="check-card">
+      <span class="cc-verdict cc-maybe">WORTH EXPLORING</span>
+      <div class="cc-if">You have a specific, hard optimization, simulation, or ML problem</div>
+      <div class="cc-then">Classical methods already struggle with it at your scale. The Use track's staged path (section 04) is a reasonable, low-commitment starting point.</div>
+    </div>
+    <div class="check-card">
+      <span class="cc-verdict cc-watch">MONITOR</span>
+      <div class="cc-if">Neither of the above applies right now</div>
+      <div class="cc-then">No urgent action needed. Worth a periodic glance as PQC deadlines and quantum hardware both keep moving — this page's "last reviewed" date is a reasonable cadence to revisit.</div>
+    </div>
+  </div>
+
+  <h3 class="deep-h" style="margin-top:40px;">Glossary</h3>
+  <div id="glossary-list"></div>
+</section>
+
+<section>
+  <div class="section-label">01 — TWO DIFFERENT QUESTIONS</div>
+  <h2>"Quantum readiness" usually means two unrelated things</h2>
+  <p class="lede">Most guides blend these together, which makes the whole topic feel more confusing than it needs to be. They have different urgency, different owners, and different budgets — separate them first.</p>
+  <div class="split-grid">
+    <div class="split-card">
+      <span class="split-tag tag-defend">DEFEND</span>
+      <h3>Post-quantum cryptography (PQC)</h3>
+      <p>Future quantum computers may be able to break the encryption (RSA, ECC) protecting your data today. Attackers are already harvesting encrypted data now to decrypt later once they can.</p>
+      <ul>
+        <li>Applies to nearly every company, regardless of whether you ever touch a quantum computer</li>
+        <li>Time-bound: NIST finalized its first PQC standards (FIPS 203/204/205) in 2024; the EU has set a 2026 start and 2030 completion deadline for critical infrastructure</li>
+        <li>Owner: security/compliance team, not a quantum or innovation team</li>
+        <li>Starts with a cryptographic inventory, not a cloud account</li>
+      </ul>
+    </div>
+    <div class="split-card">
+      <span class="split-tag tag-use">USE</span>
+      <h3>Quantum computing for compute</h3>
+      <p>Using quantum hardware to solve specific hard problems — optimization, materials/chemistry simulation, some ML — where classical computers struggle.</p>
+      <ul>
+        <li>Applies to a small subset of companies with a genuine matching problem (logistics, drug discovery, materials, risk modeling)</li>
+        <li>Not time-bound — most useful quantum advantage is still emerging; premature investment is a common, avoidable mistake</li>
+        <li>Owner: R&D/innovation team with an executive sponsor</li>
+        <li>Starts with a cloud pilot, not hardware ownership</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-label">02 — HARDWARE &amp; SOFTWARE REQUIREMENTS</div>
+  <h2>What you'd actually need</h2>
+  <p class="lede">Two completely different investment profiles. Toggle between them — for almost every company, one side of this is unrealistic and the other is a reasonable starting point.</p>
+
+  <div class="toggle-bar">
+    <button class="toggle-btn active" data-panel="cloud">Cloud access (via a vendor)</button>
+    <button class="toggle-btn" data-panel="onprem">Own hardware (on-premises)</button>
+  </div>
+
+  <div class="req-panel active" id="panel-cloud">
+    <div class="req-cost-box">
+      <div class="req-cost-item"><div class="num">$5–$500</div><div class="lbl">typical per-task cost, small circuits</div></div>
+      <div class="req-cost-item"><div class="num">$20K–$100K</div><div class="lbl">reasonable pilot budget to validate a use case</div></div>
+      <div class="req-cost-item"><div class="num">Days</div><div class="lbl">time to get an account and run a first circuit</div></div>
+    </div>
+    <div class="req-list">
+      <div class="req-item"><div class="req-title">Vendor account with billing controls</div><div class="req-body">IBM Quantum Platform, AWS Braket, or Azure Quantum — with budget alerts and usage quotas set before anyone runs a job.</div></div>
+      <div class="req-item"><div class="req-title">A classical dev environment</div><div class="req-body">A laptop or cloud VM is enough. Python 3.9+ covers essentially every quantum SDK in use today.</div></div>
+      <div class="req-item"><div class="req-title">An SDK</div><div class="req-body">Qiskit, Amazon Braket SDK, Azure Quantum SDK, PennyLane, or Cirq — free and open source, no procurement needed.</div></div>
+      <div class="req-item"><div class="req-title">Scoped credentials</div><div class="req-body">API keys issued per person/project, not a shared team login — this is what makes the access matrix below enforceable.</div></div>
+      <div class="req-item"><div class="req-title">Baseline quantum literacy</div><div class="req-body">Whoever writes circuits needs working knowledge of linear algebra and quantum gates — or a training budget to build it.</div></div>
+      <div class="req-item"><div class="req-title">Optional: HPC/GPU access</div><div class="req-body">Hybrid classical-quantum algorithms (VQE, QAOA) run a classical optimization loop alongside the QPU calls — useful but not required to start.</div></div>
+    </div>
+    <div class="fit-box"><strong>Right fit for:</strong> nearly every organization exploring quantum, including most that eventually do something serious with it. Cloud access is the standard on-ramp — start here regardless of long-term ambition.</div>
+  </div>
+
+  <div class="req-panel" id="panel-onprem">
+    <div class="req-cost-box">
+      <div class="req-cost-item"><div class="num">$3M–$15M+</div><div class="lbl">typical entry price, before facility costs</div></div>
+      <div class="req-cost-item"><div class="num">1.6–2.6×</div><div class="lbl">5-year total cost of ownership vs. hardware price alone</div></div>
+      <div class="req-cost-item"><div class="num">3–8 FTE</div><div class="lbl">specialized physicists/cryogenic engineers to operate it</div></div>
+    </div>
+    <div class="req-list">
+      <div class="req-item"><div class="req-title">Dilution refrigerator or laser/ion-trap system</div><div class="req-body">Superconducting qubits need cooling to ~10 millikelvin; a large-scale cryostat alone runs $800K+.</div></div>
+      <div class="req-item"><div class="req-title">Facility modifications</div><div class="req-body">Vibration isolation, EM shielding, cleanroom conditions, chilled water and conditioned power — not a standard server room.</div></div>
+      <div class="req-item"><div class="req-title">Control electronics</div><div class="req-body">Microwave/RF chains and arbitrary-waveform generators per qubit, plus low-temperature filtering and wiring.</div></div>
+      <div class="req-item"><div class="req-title">Consumables & maintenance</div><div class="req-body">Helium-3 supply and management, periodic recalibration, and annual maintenance typically 10–20% of hardware cost.</div></div>
+      <div class="req-item"><div class="req-title">Specialized software stack</div><div class="req-body">Error correction/mitigation, calibration software licenses, and orchestration tooling — commonly $30K–$80K/year.</div></div>
+      <div class="req-item"><div class="req-title">A dedicated ops team</div><div class="req-body">Physicists and cryogenic engineers to run and maintain it — not a role your existing IT team can absorb.</div></div>
+    </div>
+    <div class="fit-box"><strong>Right fit for:</strong> a very small number of organizations — sustained, very high query volume; strict data-residency or IP requirements that rule out any cloud vendor; or a research-lab mandate. If cloud spend hasn't already crossed roughly $2M/year with hardware access becoming the binding constraint, on-prem is very unlikely to be the right next step.</div>
+  </div>
+
+  <div class="checklist-box">
+    <h3>Before you submit your first job — a pre-flight checklist</h3>
+    <div class="cl-sub">The things people actually forget, based on what shows up repeatedly in official troubleshooting docs and SDK issue trackers.</div>
+    <div id="checklist-list"></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-label">03 — WHO SHOULD GET ACCESS</div>
+  <h2>Not everyone. Here's who, and why.</h2>
+  <p class="lede">Cloud quantum access should be governed the same way you'd govern any metered cloud spend with security-sensitive output — scoped by role, not thrown open company-wide.</p>
+
+  <div class="role-filter" id="role-filter">
+    <button class="role-chip active" data-level="All">All roles</button>
+    <button class="role-chip" data-level="Full QPU access">Full QPU access</button>
+    <button class="role-chip" data-level="Simulator-first">Simulator-first</button>
+    <button class="role-chip" data-level="Dashboard / read-only">Dashboard / read-only</button>
+    <button class="role-chip" data-level="No technical access">No technical access</button>
+  </div>
+
+  <div id="role-list"></div>
+
+  <div class="why-limit">
+    <h3>Why limit access at all?</h3>
+    <ul>
+      <li><strong>Cost control.</strong> Shots and QPU-minutes are metered like any cloud resource — unsupervised experimentation can run up a bill fast, the same way an unbounded LLM integration can.</li>
+      <li><strong>Expertise requirement.</strong> Quantum programming has a real learning curve. Untrained access doesn't just risk wasted spend — it produces results that look plausible but are statistically meaningless without understanding noise and shot counts.</li>
+      <li><strong>IP and security exposure.</strong> A circuit's structure can itself reveal a proprietary algorithm or the shape of a sensitive business problem — treat circuit designs with the same care as source code.</li>
+      <li><strong>Emerging export-control considerations.</strong> Quantum technology access is increasingly discussed alongside AI and semiconductors in export-control policy — worth a compliance check before granting cross-border access.</li>
+      <li><strong>Auditability.</strong> Scoped, per-person credentials (not shared logins) are what make usage reviewable after the fact — govern it like cloud spend, with identity controls and cost visibility from day one.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="section-label">04 — A REALISTIC STARTING PATH</div>
+  <h2>Stage it — don't skip to owning hardware</h2>
+  <div class="stage-row">
+    <div class="stage">
+      <div class="stage-num">STAGE 1</div>
+      <div class="stage-title">Learn</div>
+      <div class="stage-body">$20K–$100K cloud pilot. Identify 2–3 candidate business workflows. Train the internal champions who'll hold access.</div>
+    </div>
+    <div class="stage">
+      <div class="stage-num">STAGE 2</div>
+      <div class="stage-title">Validate</div>
+      <div class="stage-body">Benchmark every result against the best classical method available. If quantum doesn't clearly beat classical + HPC, that's a valid, useful outcome — not a failure.</div>
+    </div>
+    <div class="stage">
+      <div class="stage-num">STAGE 3</div>
+      <div class="stage-title">Scale</div>
+      <div class="stage-body">Only with a proven, quantified business case. Expand the access matrix above, not the guest list — add roles deliberately as scope grows.</div>
+    </div>
+    <div class="stage">
+      <div class="stage-num">STAGE 4 (rare)</div>
+      <div class="stage-title">Consider owning hardware</div>
+      <div class="stage-body">Only if cloud limitations are provably costing more than ownership would — a threshold very few organizations ever reach.</div>
+    </div>
+  </div>
+
+  <p class="lede" style="margin-top:8px;">In parallel — independent of whether you ever do any of the above — most companies should already be running the six readiness domains below, because the PQC track applies whether or not you touch quantum compute at all.</p>
+
+  <div class="domain-grid">
+    <div class="domain-card"><div class="dn">01</div><div class="dt">Cryptographic transition</div><div class="db">Inventory where RSA/ECC are used today; prioritize long-lived sensitive data first.</div></div>
+    <div class="domain-card"><div class="dn">02</div><div class="dt">Workforce development</div><div class="db">Identify internal champions; budget for training rather than assuming existing staff can absorb this.</div></div>
+    <div class="domain-card"><div class="dn">03</div><div class="dt">Governance alignment</div><div class="db">One accountable owner (typically CISO or CTO) coordinating IT, legal, procurement, and business units.</div></div>
+    <div class="domain-card"><div class="dn">04</div><div class="dt">Compliance frameworks</div><div class="db">Track NIST/ETSI standards and regional deadlines; review vendor contracts for quantum-safe commitments.</div></div>
+    <div class="domain-card"><div class="dn">05</div><div class="dt">Innovation acceleration</div><div class="db">Where compute genuinely applies, tie every pilot to a named business decision and a classical baseline.</div></div>
+    <div class="domain-card"><div class="dn">06</div><div class="dt">Ecosystem partnerships</div><div class="db">Vendor and academic relationships reduce dependency on scarce in-house quantum talent.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-label">05 — DEEP DIVE</div>
+  <h2>FAQs, myths, best practices, and what not to do</h2>
+  <p class="lede">Everything below applies differently depending on which of the two questions from section 01 you're dealing with. Pick one to filter the whole section.</p>
+
+  <div class="toggle-bar">
+    <button class="toggle-btn active" data-mode="use">Using quantum computing</button>
+    <button class="toggle-btn" data-mode="defend">Defending against it (PQC)</button>
+  </div>
+
+  <div class="deep-block">
+    <h3 class="deep-h">Frequently asked questions</h3>
+    <div id="faq-list"></div>
+  </div>
+
+  <div class="deep-block">
+    <h3 class="deep-h">Myths vs. reality</h3>
+    <div class="myth-grid" id="myth-list"></div>
+  </div>
+
+  <div class="deep-block">
+    <h3 class="deep-h">Best practices</h3>
+    <div class="practice-list" id="practice-list"></div>
+  </div>
+
+  <div class="deep-block">
+    <h3 class="deep-h dont-h">What not to do — keeping company data from leaking out</h3>
+    <div class="dont-list" id="dont-list"></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-label">06 — COMMON ERRORS &amp; KNOWN FIXES</div>
+  <h2>Mistakes you don't need to repeat</h2>
+  <p class="lede">Real, documented friction points from IBM's Qiskit and AWS's Braket SDK — both open-source with public issue trackers, which is why these two show up here specifically. Both vendors have since fixed, documented, or clarified every issue below; the point is skipping the debugging cycle other people already went through. (Azure Quantum's SDK issue history is far less publicly visible, so it isn't represented here in the same depth — that's a gap in public data, not a claim that it's more reliable.)</p>
+  <div id="error-list"></div>
+</section>
+
+<section>
+  <div class="section-label">07 — SOURCES &amp; FURTHER READING</div>
+  <h2>Where this came from</h2>
+  <p class="lede">This page synthesizes current guidance rather than inventing it. These are the primary sources used — worth reading directly for anything decision-relevant, since they'll be updated independently of this page.</p>
+  <div class="source-list" id="source-list"></div>
+</section>
+
+<footer>
+  <div class="fline">Quantum Blueprint · a practical starting point, not a finished plan for your organization.</div>
+  <div class="fline">🔒 100% client-side — nothing typed or clicked on this page is stored or sent anywhere.</div>
+  <div class="disclaimer-banner footer-disclaimer">
+    ⚠️ <strong>Repeating this because it matters:</strong> educational content only. Not legal, security, compliance, procurement, or investment advice. Not a substitute for qualified professionals. Not sponsored by or affiliated with any vendor named. Role/access guidance here is a generic starting framework — your regulatory exposure, risk tolerance, and org structure will change the right answer. Independently verify anything before acting on it, especially compliance deadlines.
+  </div>
+</footer>
+
+<script>
+(function () {
+  const ROLES = [
+    {
+      name: "Executive Sponsor (CISO or CTO)",
+      access: "Dashboard / read-only",
+      accessClass: "access-dash",
+      why: "One accountable owner is what prevents quantum experimentation from fragmenting across teams with no coordination or budget visibility.",
+      achieve: "Aligned investment across IT, legal, procurement, and business units — the difference between disciplined learning and scattered, unaccountable spend."
+    },
+    {
+      name: "Quantum Research Scientist / Algorithm Developer",
+      access: "Full QPU access",
+      accessClass: "access-full",
+      why: "The only role that actually needs raw, circuit-level hardware access — developing and tuning algorithms requires running real jobs, not just simulating them.",
+      achieve: "Validated algorithm-to-hardware mappings, real noise characterization, and honest benchmarks against classical baselines."
+    },
+    {
+      name: "Data Scientist / ML Engineer (quantum-curious)",
+      access: "Simulator-first",
+      accessClass: "access-sim",
+      why: "Most exploratory quantum ML work can and should be validated on free simulators before any QPU budget is spent — QPU access should be requested, not default.",
+      achieve: "Quantum-inspired optimization prototypes and an evidence-based case for whether more QPU budget is actually justified."
+    },
+    {
+      name: "Enterprise / Solutions Architect",
+      access: "Simulator-first",
+      accessClass: "access-sim",
+      why: "Needs to evaluate portability across IBM/AWS/Azure backends before committing to an architecture — production QPU spend isn't part of that job.",
+      achieve: "A vendor-neutral integration design (Qiskit/OpenQASM/PennyLane) that avoids early lock-in to one provider's stack."
+    },
+    {
+      name: "Security & Cryptography Team (PQC track)",
+      access: "No technical access",
+      accessClass: "access-none",
+      why: "Post-quantum cryptography migration is a defensive software/protocol project — it doesn't require quantum hardware access at all, and conflating the two wastes this team's time.",
+      achieve: "Crypto-agility and measurable progress against NIST/ETSI standards and regional compliance deadlines."
+    },
+    {
+      name: "Procurement / Finance",
+      access: "Dashboard / read-only",
+      accessClass: "access-dash",
+      why: "Needs the same cost visibility it already has into other cloud spend, without needing to run jobs itself.",
+      achieve: "Budget control and negotiating leverage on vendor contracts, informed by real usage data instead of vendor sales pitches."
+    },
+    {
+      name: "Business / Domain Problem Owner",
+      access: "No technical access",
+      accessClass: "access-none",
+      why: "Their contribution is defining which workflows are worth exploring and reviewing results — not writing circuits.",
+      achieve: "Keeps every pilot tied to a real business decision with a success metric, instead of becoming an ungrounded science project."
+    },
+    {
+      name: "IT / Cloud Administrator",
+      access: "Dashboard / read-only",
+      accessClass: "access-dash",
+      why: "Manages identity, accounts, and cost controls — keeping this separate from who can actually spend the compute budget is basic separation of duties.",
+      achieve: "Clean audit trail: who has access, what they've spent, and whether it matches what was approved."
+    },
+  ];
+
+  const listEl = document.getElementById("role-list");
+  const filterEl = document.getElementById("role-filter");
+  let activeLevel = "All";
+
+  function render() {
+    const items = activeLevel === "All" ? ROLES : ROLES.filter(r => r.access === activeLevel);
+    listEl.innerHTML = items.map(r => `
+      <div class="role-card">
+        <div class="role-head">
+          <div class="role-name">${r.name}</div>
+          <div class="access-tag ${r.accessClass}">${r.access.toUpperCase()}</div>
+        </div>
+        <div class="role-row"><div class="rk">WHY</div><div class="rv">${r.why}</div></div>
+        <div class="role-row"><div class="rk">ACHIEVES</div><div class="rv">${r.achieve}</div></div>
+      </div>
+    `).join("");
+  }
+
+  filterEl.addEventListener("click", e => {
+    if (!e.target.dataset.level) return;
+    activeLevel = e.target.dataset.level;
+    document.querySelectorAll(".role-chip").forEach(b => b.classList.toggle("active", b.dataset.level === activeLevel));
+    render();
+  });
+
+  document.querySelectorAll(".toggle-btn[data-panel]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".toggle-btn[data-panel]").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".req-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
+    });
+  });
+
+  render();
+
+  // ---- Deep dive: FAQ / myths / best practices / donts, filtered by use vs. defend ----
+  const FAQS = [
+    { mode: "use", q: "Do we need to own a quantum computer to get value from this?", a: "No. Nearly all practical work today happens through cloud access. Owning hardware is the right call for a very small number of organizations — see the requirements toggle above." },
+    { mode: "use", q: "What can quantum computing realistically do for us right now?", a: "A narrow set of problem classes — combinatorial optimization, some chemistry/materials simulation, exploratory quantum ML — where classical methods are the required comparison, not the enemy." },
+    { mode: "use", q: "How long before we see a return on this?", a: "Uncertain, and that's fine. Treat early spend as capability-building, not ROI-generating, until a benchmarked pilot proves otherwise." },
+    { mode: "use", q: "Which cloud vendor should we pick first?", a: "Less important than it feels. Start with a vendor-neutral SDK like Qiskit or PennyLane so you can move between IBM, AWS, and Azure backends without rewriting everything." },
+    { mode: "use", q: "Can we run this without a physicist on staff?", a: "You need at least one person with genuine quantum-circuit literacy to interpret results correctly. Unlike a typical cloud API, this isn't optional." },
+    { mode: "use", q: "Will quantum computing replace our classical infrastructure?", a: "No. It's a specialized accelerator for narrow problem classes, not a general-purpose replacement, and won't be for the foreseeable future." },
+
+    { mode: "defend", q: "Do we need a working quantum computer to already be at risk?", a: "No. The risk is harvest-now-decrypt-later: data encrypted with vulnerable algorithms today is already exposed, regardless of when a quantum computer capable of breaking it actually exists." },
+    { mode: "defend", q: "When do we actually need to be compliant?", a: "Depends on jurisdiction and sector. NIST finalized its first PQC standards (FIPS 203/204/205) in 2024; the EU has set a 2026 start and 2030 completion deadline for critical infrastructure. Check your specific regulator — don't assume a single global date." },
+    { mode: "defend", q: "Is swapping to new encryption algorithms enough?", a: "No. PQC keys and signatures are significantly larger, so systems need real performance and interoperability testing, not a drop-in algorithm swap." },
+    { mode: "defend", q: "Do we have to migrate everything at once?", a: "No. Prioritize by data sensitivity and confidentiality lifespan — long-lived sensitive data (health, IP, financial, government records) goes first." },
+    { mode: "defend", q: "Who should own this inside the company?", a: "A named senior owner, typically CISO or CTO, coordinating security, IT, legal, and procurement. Leaving it to one team in isolation is a common failure mode." },
+    { mode: "defend", q: "Can we wait until closer to the deadline?", a: "Not safely. Migration is multi-year work — cryptographic discovery, vendor coordination, testing — and waiting compresses an already tight timeline into a rushed one." },
+  ];
+
+  const MYTHS = [
+    { mode: "use", myth: "Quantum computers will make classical computers obsolete.", reality: "The future is hybrid. Classical computing remains the default for virtually every workload; quantum accelerates a narrow set of problems alongside it." },
+    { mode: "use", myth: "We need to buy a quantum computer to be competitive.", reality: "Almost no enterprise should own hardware. Cloud access is the standard, and usually the only sensible, on-ramp." },
+    { mode: "use", myth: "Quantum computing will speed up most of our optimization or ML workloads.", reality: "Advantage is narrow and problem-specific today. Most workloads see no benefit yet, and won't for some time." },
+    { mode: "use", myth: "Any developer can start running quantum jobs like a normal API call.", reality: "Meaningful results require real circuit-level literacy. Naive use burns budget without producing insight." },
+
+    { mode: "defend", myth: "This is a future problem — we have years.", reality: "Harvest-now-decrypt-later means long-lived sensitive data is being exposed today, not at some future date." },
+    { mode: "defend", myth: "Better firewalls and antivirus cover us.", reality: "PQC is about cryptographic algorithms — key exchange and signatures — which is unrelated to network security tooling." },
+    { mode: "defend", myth: "Our cloud provider will handle this automatically.", reality: "Providers are rolling out PQC options, but you still need your own cryptographic inventory and migration plan for owned systems and vendor dependencies." },
+    { mode: "defend", myth: "It's basically just a software patch.", reality: "PQC keys and signatures are meaningfully larger, requiring real performance and interoperability testing across your systems." },
+  ];
+
+  const PRACTICES = [
+    { mode: "use", text: "Start on free simulators before spending any QPU budget." },
+    { mode: "use", text: "Benchmark every result against the best available classical method — a clear loss to classical is still a useful, valid outcome." },
+    { mode: "use", text: "Use vendor-neutral SDKs (Qiskit, PennyLane, OpenQASM) early to avoid lock-in before you've picked a direction." },
+    { mode: "use", text: "Tie every pilot to a named business decision and a defined success metric, not open-ended exploration." },
+    { mode: "use", text: "Issue scoped, per-person credentials — never a shared team login." },
+    { mode: "use", text: "Set hard budget alerts and usage quotas before granting anyone QPU access." },
+    { mode: "use", text: "Treat circuit designs and results with the same care as source code — they can encode proprietary logic." },
+
+    { mode: "defend", text: "Build and maintain a living cryptographic inventory covering apps, APIs, certs, and third-party/vendor dependencies." },
+    { mode: "defend", text: "Prioritize migration by data sensitivity and confidentiality lifespan, not by which system is easiest to touch first." },
+    { mode: "defend", text: "Pilot PQC in non-production environments that mirror real traffic before any broad rollout." },
+    { mode: "defend", text: "Run hybrid classical + PQC schemes during the transition for compatibility with partners who haven't migrated yet." },
+    { mode: "defend", text: "Design for crypto-agility so the next algorithm change doesn't require another full system redesign." },
+    { mode: "defend", text: "Track vendor PQC roadmaps and require quantum-safe commitments in new and renewed contracts." },
+    { mode: "defend", text: "Assign one accountable senior owner coordinating security, IT, legal, and procurement." },
+  ];
+
+  const DONTS = [
+    { mode: "use", text: "Don't submit raw sensitive or proprietary data as circuit input without a classification and redaction review first." },
+    { mode: "use", text: "Don't reuse the same API credentials across dev, test, and production environments." },
+    { mode: "use", text: "Don't issue a shared team login instead of individual scoped credentials — it destroys auditability." },
+    { mode: "use", text: "Don't assume circuit designs are throwaway — they can reveal the shape of a proprietary algorithm or business problem." },
+    { mode: "use", text: "Don't send customer or regulated data through a third-party quantum vendor without a data classification and legal review first." },
+    { mode: "use", text: "Don't overlook data residency — check which region a vendor processes jobs in before sending anything cross-border." },
+
+    { mode: "defend", text: "Don't wait for a vendor or regulator deadline to start your cryptographic inventory — discovery alone takes a long time." },
+    { mode: "defend", text: "Don't assume today's encryption stays safe indefinitely for long-lived confidential data." },
+    { mode: "defend", text: "Don't do a single big-bang cutover — test hybrid classical + PQC in non-production first." },
+    { mode: "defend", text: "Don't leave legacy or vendor-managed systems out of the inventory — third-party dependencies are the most common blind spot." },
+    { mode: "defend", text: "Don't treat this as a security-team-only task — excluding legal and procurement creates compliance and contract gaps." },
+    { mode: "defend", text: "Don't forget certificates and long-lived signing keys — they're exposed the same way encrypted data at rest is." },
+  ];
+
+  let contentMode = "use";
+
+  function renderDeepDive() {
+    const faqEl = document.getElementById("faq-list");
+    faqEl.innerHTML = FAQS.filter(f => f.mode === contentMode).map((f, i) => `
+      <div class="faq-item" data-idx="${i}">
+        <div class="faq-q"><span>${f.q}</span><span class="faq-caret">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">${f.a}</div></div>
+      </div>
+    `).join("");
+    faqEl.querySelectorAll(".faq-item").forEach(item => {
+      item.querySelector(".faq-q").addEventListener("click", () => item.classList.toggle("open"));
+    });
+
+    document.getElementById("myth-list").innerHTML = MYTHS.filter(m => m.mode === contentMode).map(m => `
+      <div class="myth-card">
+        <div class="myth-row"><span class="myth-tag m">MYTH</span><span class="myth-text">${m.myth}</span></div>
+        <div class="myth-row"><span class="myth-tag r">REALITY</span><span class="myth-text">${m.reality}</span></div>
+      </div>
+    `).join("");
+
+    document.getElementById("practice-list").innerHTML = PRACTICES.filter(p => p.mode === contentMode).map(p => `
+      <div class="practice-item"><span class="practice-check">✓</span><span class="practice-text">${p.text}</span></div>
+    `).join("");
+
+    document.getElementById("dont-list").innerHTML = DONTS.filter(d => d.mode === contentMode).map(d => `
+      <div class="dont-item"><span class="dont-x">✕</span><span class="dont-text">${d.text}</span></div>
+    `).join("");
+  }
+
+  document.querySelectorAll(".toggle-btn[data-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      contentMode = btn.dataset.mode;
+      document.querySelectorAll(".toggle-btn[data-mode]").forEach(b => b.classList.toggle("active", b === btn));
+      renderDeepDive();
+    });
+  });
+
+  renderDeepDive();
+
+  // ---- Glossary (section 00) ----
+  const GLOSSARY = [
+    { term: "Qubit", def: "The quantum equivalent of a bit. Unlike a classical bit, it can represent 0, 1, or a mix of both at once." },
+    { term: "Superposition", def: "A qubit's ability to exist in multiple states at once until it's measured, letting a circuit explore many possibilities in parallel." },
+    { term: "Entanglement", def: "A link between qubits where measuring one instantly tells you something about another, even at a distance." },
+    { term: "Shot", def: "One execution of a quantum circuit. Results are probabilistic, so jobs run many shots to build a statistically meaningful answer." },
+    { term: "QPU", def: "Quantum Processing Unit — the physical chip that actually runs the qubits." },
+    { term: "Gate", def: "An operation applied to one or more qubits — the quantum equivalent of a classical logic gate." },
+    { term: "Circuit", def: "A sequence of gates applied to qubits — the quantum equivalent of a program." },
+    { term: "Coherence time", def: "How long a qubit holds its quantum state before environmental noise destroys it. Longer is better." },
+    { term: "Gate fidelity", def: "How accurately a gate performs its intended operation. Imperfect fidelity is the main source of quantum error today." },
+    { term: "Decoherence", def: "The loss of a qubit's quantum state due to environmental noise — the core engineering problem in quantum hardware." },
+    { term: "NISQ", def: "Noisy Intermediate-Scale Quantum — the current era of quantum hardware: small qubit counts, no full error correction, real noise." },
+    { term: "Fault-tolerant quantum computing", def: "A future era where error correction reliably suppresses noise, enabling much longer and more complex circuits than today's machines." },
+    { term: "Logical vs. physical qubit", def: "A logical (error-corrected) qubit is built from many physical qubits working together. Today's machines are almost entirely physical qubits without full correction." },
+    { term: "Gate-model", def: "The general-purpose quantum computing approach (IBM, Google, IonQ, Rigetti) built from qubits and gates." },
+    { term: "Annealing", def: "A quantum computing approach (e.g. D-Wave) specialized for optimization problems, architecturally distinct from gate-model computing." },
+    { term: "Simulator", def: "Classical software that mimics a quantum circuit's behavior. Useful for testing before spending real QPU budget, but doesn't scale to large qubit counts." },
+    { term: "Hybrid algorithm", def: "An algorithm that splits work between a classical computer and a QPU — the dominant pattern for near-term useful quantum computing (e.g. VQE, QAOA)." },
+    { term: "PQC (Post-Quantum Cryptography)", def: "Encryption algorithms specifically designed to resist attacks from quantum computers." },
+    { term: "Harvest-now-decrypt-later", def: "The practice of stealing encrypted data today to decrypt once quantum computers are capable — what makes today's weak encryption a present-tense risk." },
+    { term: "Crypto-agility", def: "The ability to swap cryptographic algorithms without redesigning entire systems — the property PQC migration is trying to build in." },
+  ];
+
+  document.getElementById("glossary-list").innerHTML = GLOSSARY.map(g => `
+    <div class="faq-item">
+      <div class="faq-q"><span>${g.term}</span><span class="faq-caret">+</span></div>
+      <div class="faq-a"><div class="faq-a-inner">${g.def}</div></div>
+    </div>
+  `).join("");
+  document.getElementById("glossary-list").querySelectorAll(".faq-item").forEach(item => {
+    item.querySelector(".faq-q").addEventListener("click", () => item.classList.toggle("open"));
+  });
+
+  // ---- Pre-flight checklist (section 02) ----
+  const CHECKLIST = [
+    "Confirm your Python version meets the SDK's minimum — Braket needs 3.9+ (3.10+ recommended for Hybrid Jobs); most current Qiskit releases need 3.9+ too. An old interpreter is a common silent blocker.",
+    "Create a fresh virtual environment for a new SDK or a major version upgrade — don't upgrade an existing one in place. This is explicitly called out in IBM's own Qiskit 1.0 migration guide after it broke in-place upgrades for many users.",
+    "Update your SDK and schemas before you start, not after something fails — quantum SDKs move fast, and stale versions are a top cause of confusing errors.",
+    "Double-check your storage path syntax if your provider uses cloud storage for results — a stray protocol prefix in a bucket path is a documented, easy-to-hit AWS Braket error.",
+    "Verify your account/region/role actually has access to the service and device you intend to use, before writing any circuit code.",
+    "Set budget alerts and usage quotas before anyone runs a real job, not after the first bill.",
+    "Check the target device's native gate set before submitting a circuit to real hardware — device-specific compiler errors are often just an unsupported gate, but can be reported cryptically.",
+    "If using a hybrid classical-quantum workflow, check your account's concurrent-task quota for the simulator or device you're targeting — hybrid jobs can fail from hitting shared limits, not from a code bug.",
+  ];
+  document.getElementById("checklist-list").innerHTML = CHECKLIST.map(c => `
+    <div class="cl-item"><div class="cl-box"></div><div class="cl-text">${c}</div></div>
+  `).join("");
+
+  // ---- Common errors & known fixes (section 06) ----
+  const ERRORS = [
+    {
+      provider: "AWS Braket", providerClass: "aws",
+      msg: 'ValidationException: "Caller doesn\'t have access to s3://MY_BUCKET"',
+      cause: "The S3 bucket path was configured with an s3:// prefix included, which the API doesn't expect.",
+      fix: "Remove the s3:// prefix from the bucket path in your configuration — pass the bucket name alone.",
+      source: { title: "AWS — Troubleshooting Amazon Braket", url: "https://docs.aws.amazon.com/braket/latest/developerguide/braket-troubleshooting.html" }
+    },
+    {
+      provider: "AWS Braket", providerClass: "aws",
+      msg: "AccessDeniedException when enabling or using Braket",
+      cause: "A restricted IAM role doesn't have access to Braket in the AWS region being used.",
+      fix: "Confirm with your AWS administrator that the role is permitted to use Braket and has access to that specific region — not every region supports every device.",
+      source: { title: "AWS — Troubleshooting Amazon Braket", url: "https://docs.aws.amazon.com/braket/latest/developerguide/braket-troubleshooting.html" }
+    },
+    {
+      provider: "AWS Braket", providerClass: "aws",
+      msg: "Hybrid job fails with ServiceQuotaExceededException",
+      cause: "The concurrent quantum-task limit for the targeted simulator device was exceeded — often from other jobs in the same account, not the job that failed.",
+      fix: "Check concurrent task counts with the search-quantum-tasks API before assuming it's a code issue, and stagger job submissions if you're near the quota.",
+      source: { title: "AWS — Troubleshooting Amazon Braket", url: "https://docs.aws.amazon.com/braket/latest/developerguide/braket-troubleshooting.html" }
+    },
+    {
+      provider: "AWS Braket", providerClass: "aws",
+      msg: "A failed task's .state() gives no reason — just \"FAILED\"",
+      cause: "Early SDK behavior only surfaced a generic failed status through .state(), not the actual cause.",
+      fix: "Call .metadata()['failureReason'] on the task object instead — the real reason (e.g. an unsupported gate, a runtime limit) is available there.",
+      source: { title: "GitHub — amazon-braket-sdk-python issue #270", url: "https://github.com/aws/amazon-braket-sdk-python/issues/270" }
+    },
+    {
+      provider: "AWS Braket", providerClass: "aws",
+      msg: "Circuit passes validation but fails to execute on real hardware",
+      cause: "An early, real-world case: a verbatim-box circuit used a gate (e.g. a Z gate) outside the target QPU's native gate set, and the validator didn't catch it up front — the compiler failure message was hard to interpret.",
+      fix: "Check device.properties.paradigm.nativeGateSet for your target device before submitting, especially for verbatim/hardware-specific circuits.",
+      source: { title: "GitHub — amazon-braket-sdk-python issue #293", url: "https://github.com/aws/amazon-braket-sdk-python/issues/293" }
+    },
+    {
+      provider: "IBM Qiskit", providerClass: "ibm",
+      msg: "ImportError: Qiskit is installed in an invalid environment that has both Qiskit 1.0+ and an earlier version",
+      cause: "Qiskit 1.0 (Feb 2024) restructured packaging and split out the legacy qiskit-terra package. Upgrading an existing environment in place mixes old and new package structures.",
+      fix: "Create a brand-new virtual environment for Qiskit 1.0+ rather than upgrading in place, and remove any dependency that still requires qiskit-terra directly.",
+      source: { title: "IBM Quantum — Qiskit 1.0 installation and packaging changes", url: "https://qiskit.qotlabs.org/docs/migration-guides/qiskit-1.0-installation" }
+    },
+    {
+      provider: "IBM Qiskit", providerClass: "ibm",
+      msg: "Circuits that used to run now fail against Qiskit Runtime primitives",
+      cause: "Qiskit Runtime now requires submitted circuits to use only instructions in the target backend's Instruction Set Architecture (its basis gates and coupling map) — untranspiled circuits that worked before now get rejected.",
+      fix: "Always run transpile() against your specific target backend before submission, rather than sending a hand-written circuit directly.",
+      source: { title: "IBM Quantum — Qiskit 1.0 release summary", url: "https://www.ibm.com/quantum/blog/qiskit-1-0-release-summary" }
+    },
+    {
+      provider: "IBM Qiskit", providerClass: "ibm",
+      msg: "ImportError or AttributeError referencing qiskit.BasicAer",
+      cause: "BasicAer was deprecated in Qiskit 0.46 and fully removed in 1.0 — code following older tutorials still references it.",
+      fix: "Migrate to qiskit.providers.basic_provider.BasicProvider, imported explicitly rather than as a global instance.",
+      source: { title: "IBM Quantum — Understand the breaking Qiskit v1.0 package changes", url: "https://qiskit.qotlabs.org/docs/migration-guides/metapackage-migration" }
+    },
+    {
+      provider: "IBM Qiskit", providerClass: "ibm",
+      msg: "Unclear how to safely upgrade a large, older Qiskit codebase to 1.0",
+      cause: "Jumping straight from a version older than 0.46 to 1.0 skips the release that actually contains deprecation warnings for what's about to break.",
+      fix: "Upgrade to 0.46 first, resolve every deprecation warning it surfaces, then move to 1.0 — IBM's own engineering team recommends this two-step path.",
+      source: { title: "IBM Quantum Blog — Best practices for transitioning to Qiskit SDK v1.0", url: "https://www.ibm.com/quantum/blog/transition-to-1" }
+    },
+  ];
+
+  document.getElementById("error-list").innerHTML = ERRORS.map(e => `
+    <div class="error-card">
+      <div class="error-head">
+        <span class="error-provider ${e.providerClass}">${e.provider}</span>
+        <span class="error-msg">${e.msg}</span>
+      </div>
+      <div class="error-body">
+        <span class="ek">CAUSE</span>${e.cause}
+        <span class="ek">FIX</span>${e.fix}
+        <span class="ek">SOURCE</span><a href="${e.source.url}" target="_blank" rel="noopener">${e.source.title}</a>
+      </div>
+    </div>
+  `).join("");
+
+  // ---- Sources (section 07) ----
+  const SOURCES = [
+    { group: "Hardware & cloud pricing", items: [
+      { org: "AWS", title: "Amazon Braket Pricing", url: "https://aws.amazon.com/braket/pricing/" },
+      { org: "Microsoft", title: "Azure Quantum provider pricing plans", url: "https://learn.microsoft.com/en-us/azure/quantum/pricing" },
+      { org: "SpinQ", title: "Cost of a Quantum Computer: full price breakdown", url: "https://www.spinquanta.com/news-detail/cost-of-quantum-computer" },
+      { org: "quantumcomputingcost.com", title: "Verified cloud QPU pricing & calculator", url: "https://quantumcomputingcost.com/" },
+    ]},
+    { group: "Enterprise adoption & use cases", items: [
+      { org: "Everest Group", title: "From quantum access to enterprise value: how QCaaS bridges the gap", url: "https://www.everestgrp.com/blogs/from-quantum-access-to-enterprise-value-how-qcaas-bridges-the-gap" },
+      { org: "CIO", title: "How enterprise leaders should prepare for the quantum future", url: "https://www.cio.com/article/4034485/how-enterprise-leaders-should-prepare-for-the-quantum-future.html" },
+      { org: "Directors & Boards", title: "Quantum computing: what directors need to know now", url: "https://www.directorsandboards.com/board-issues/cyber-risk/quantum-computing-what-directors-need-to-know-now/" },
+      { org: "Quera", title: "What is quantum readiness? (glossary)", url: "https://www.quera.com/glossary/quantum-readiness" },
+      { org: "EM360Tech", title: "Enterprise quantum computing readiness", url: "https://em360tech.com/tech-articles/enterprise-quantum-computing-readiness" },
+    ]},
+    { group: "Post-quantum cryptography & defense", items: [
+      { org: "Palo Alto Networks", title: "Quantum readiness: how to prepare for post-quantum security", url: "https://www.paloaltonetworks.com/cyberpedia/quantum-readiness" },
+      { org: "Resilience", title: "How to prepare your organization for a post-quantum world", url: "https://cyberresilience.com/blog/prepare-your-organization-for-a-post-quantum-world" },
+      { org: "Cloud Security Alliance", title: "Quantum readiness importance: a comprehensive guide", url: "https://cloudsecurityalliance.org/blog/2024/07/03/quantum-readiness-importance-a-comprehensive-guide" },
+    ]},
+    { group: "Governance & ethics", items: [
+      { org: "World Economic Forum", title: "Quantum Computing Governance initiative", url: "https://www.weforum.org/projects/quantum-computing-ethics/" },
+      { org: "Forbes Technology Council", title: "The future of quantum computing depends on trust, security, and ethics", url: "https://www.forbes.com/councils/forbestechcouncil/2026/07/10/the-future-of-quantum-computing-depends-on-trust-security-and-ethics/" },
+    ]},
+  ];
+
+  document.getElementById("source-list").innerHTML = SOURCES.map(g => `
+    <div class="source-group">
+      <h4>${g.group}</h4>
+      ${g.items.map(s => `
+        <div class="source-item">
+          <span class="source-org">${s.org}</span>
+          <a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+})();
+</script>
+
+
+</body>
+</html>
